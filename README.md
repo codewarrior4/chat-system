@@ -36,3 +36,21 @@ socket.onmessage = ({ data }) => console.log(JSON.parse(data));
 Reverb should return `pusher:connection_established`. This confirms the
 connection. The next checkpoint will restrict conversation subscriptions
 to conversation members before any message data is sent.
+
+## Checkpoint 2 — Private conversations
+
+Register or sign in with `POST /api/register` or `POST /api/login`, then pass
+the returned token as `Authorization: Bearer <token>`.
+
+- `POST /api/conversations` accepts `{"type":"direct","member_ids":[2]}`.
+  The same pair of users gets the same conversation ID on subsequent requests.
+- To create a group, send `{"type":"group","title":"Project chat","member_ids":[2,3]}`.
+  Both types automatically include the caller as a member.
+- `GET /api/conversations` returns the caller's conversations. Use the response's
+  pagination links to fetch more.
+- After opening the WebSocket, send its `socket_id` and
+  `channel_name: private-conversations.<id>` to `POST /api/broadcasting/auth`
+  with the same bearer token. A member receives a signed authorization value
+  to pass to Reverb when subscribing. A signed-in non-member receives HTTP 403.
+
+Message storage and broadcasting follow in the next checkpoint.
