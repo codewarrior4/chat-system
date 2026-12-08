@@ -11,6 +11,8 @@ class ConversationChannel
     {
         $id = filter_var($conversationId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
-        return $id !== false && (Conversation::find($id)?->members()->whereKey($user->id)->exists() ?? false);
+        $conversation = $id === false ? null : Conversation::find($id);
+
+        return $conversation !== null && $user->can('view', $conversation);
     }
 }

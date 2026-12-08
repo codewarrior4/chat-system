@@ -53,4 +53,27 @@ the returned token as `Authorization: Bearer <token>`.
   with the same bearer token. A member receives a signed authorization value
   to pass to Reverb when subscribing. A signed-in non-member receives HTTP 403.
 
-Message storage and broadcasting follow in the next checkpoint.
+## Checkpoint 3 — Send and receive messages
+
+Run the Laravel app and Reverb as above. Run a queue worker in a third
+terminal from the project root:
+
+```sh
+php artisan queue:work --tries=3
+```
+
+1. Subscribe to the private conversation channel using the signed authorization
+   from checkpoint 2.
+2. Send `POST /api/conversations/{conversation}/messages` with the bearer token
+   and a JSON body such as `{"body":"Hello!"}`. The response is HTTP 201 with
+   the saved message under `data`. Messages can be up to 2,000 characters.
+3. Once the write commits, Laravel queues the `message.sent` event. The worker
+   publishes it through Reverb to every subscribed member, including the sender.
+   The event contains the same five fields as the HTTP response's `data`.
+   Use the message ID to reconcile the sender's HTTP response and socket event.
+4. Use `GET /api/conversations/{conversation}/messages` for history or to recover
+   messages after reconnecting. Results are newest first, 30 per page. Follow
+   `links.next` to fetch more.
+
+The conversation policy checks membership for both message endpoints and
+the private channel subscription.
