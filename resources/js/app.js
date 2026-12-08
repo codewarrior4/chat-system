@@ -1,6 +1,6 @@
 import { createApp } from 'vue';
-import Chat from './Chat.vue';
+import App from './App.vue';
 import '../css/chat.css';
 
 const root = document.querySelector('#app');
-createApp(Chat, { reverb: { ...root.dataset } }).mount(root);
+createApp(App, { reverb: { ...root.dataset } }).mount(root);
