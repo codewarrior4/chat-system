@@ -16,17 +16,8 @@ async function submit() {
 </script>
 
 <template>
-    <form class="composer" @submit.prevent="submit">
-        <input v-model="draft" aria-label="Message" placeholder="Write a message…" maxlength="2000" required>
-        <button class="primary" :disabled="sending || !draft.trim()">Send</button>
+    <form class="flex gap-2.5 border-t border-chat-line bg-white px-6 py-3.5 max-[620px]:px-3" @submit.prevent="submit">
+        <input class="field-control flex-1" v-model="draft" aria-label="Message" placeholder="Write a message…" maxlength="2000" required>
+        <button class="button-primary" :disabled="sending || !draft.trim()">Send</button>
     </form>
 </template>
-
-<style scoped>
-.composer { display: flex; gap: 10px; padding: 14px 24px; background: white; border-top: 1px solid var(--line); }
-.composer input { flex: 1; }
-
-@media (max-width: 620px) {
-    .composer { padding-left: 12px; padding-right: 12px; }
-}
-</style>

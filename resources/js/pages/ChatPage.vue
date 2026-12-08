@@ -30,7 +30,7 @@ onMounted(() => list());
 </script>
 
 <template>
-    <main class="workspace">
+    <main class="grid h-dvh min-h-[520px] grid-cols-[minmax(225px,285px)_minmax(0,1fr)] max-[620px]:grid-cols-1 max-[620px]:grid-rows-[minmax(130px,36dvh)_minmax(0,1fr)]">
         <ConversationSidebar
             :user="user"
             :conversations="conversations"
@@ -60,11 +60,3 @@ onMounted(() => list());
         />
     </main>
 </template>
-
-<style scoped>
-.workspace { display: grid; grid-template-columns: minmax(225px, 285px) minmax(0, 1fr); min-height: 520px; height: 100dvh; }
-
-@media (max-width: 620px) {
-    .workspace { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(130px, 36dvh) minmax(0, 1fr); }
-}
-</style>

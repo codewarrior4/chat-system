@@ -30,35 +30,27 @@ watch(() => props.messages, async (messages, previous) => {
 </script>
 
 <template>
-    <div ref="history" class="history">
-        <div class="history-actions">
-            <button v-if="hasOlder" class="text-button" :disabled="loadingOlder" @click="$emit('load-older')">
+    <div ref="history" class="min-h-0 flex-1 overflow-y-auto px-6 py-3.5 [overflow-anchor:none] max-[620px]:px-3">
+        <div class="text-center">
+            <button v-if="hasOlder" class="button-text" :disabled="loadingOlder" @click="$emit('load-older')">
                 Load older messages
             </button>
-            <button v-if="!live" class="text-button" @click="$emit('refresh')">Refresh messages</button>
+            <button v-if="!live" class="button-text" @click="$emit('refresh')">Refresh messages</button>
         </div>
-        <p v-if="!messages.length" class="empty">No messages yet.</p>
-        <ol class="messages" aria-live="polite">
-            <li v-for="message in messages" :key="message.id" :class="{ mine: message.sender_id === userId }">
-                <small>{{ senderLabel(message.sender_id) }}</small>
-                <p>{{ message.body }}</p>
-                <time :datetime="message.created_at">{{ time.format(new Date(message.created_at)) }}</time>
+        <p v-if="!messages.length" class="p-6 text-center text-chat-muted">No messages yet.</p>
+        <ol class="grid list-none gap-3" aria-live="polite">
+            <li
+                v-for="message in messages"
+                :key="message.id"
+                class="w-fit min-w-[105px] max-w-[min(78%,620px)] rounded-xl border px-3 py-2.5"
+                :class="message.sender_id === userId
+                    ? 'justify-self-end border-indigo-100 bg-indigo-50'
+                    : 'justify-self-start border-chat-line bg-white'"
+            >
+                <small class="text-xs text-chat-muted">{{ senderLabel(message.sender_id) }}</small>
+                <p class="my-1 wrap-anywhere whitespace-pre-wrap">{{ message.body }}</p>
+                <time class="block text-right text-xs text-chat-muted" :datetime="message.created_at">{{ time.format(new Date(message.created_at)) }}</time>
             </li>
         </ol>
     </div>
 </template>
-
-<style scoped>
-.history { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 24px; overflow-anchor: none; }
-.history-actions { text-align: center; }
-.messages { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
-.messages li { justify-self: start; min-width: 105px; max-width: min(78%, 620px); padding: 10px 13px; border-radius: 12px; background: white; border: 1px solid var(--line); }
-.messages li.mine { justify-self: end; border-color: #dce1fa; background: #e9edff; }
-.messages small, .messages time { color: var(--muted); font-size: .75rem; }
-.messages p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.messages time { display: block; text-align: right; }
-
-@media (max-width: 620px) {
-    .history { padding-left: 12px; padding-right: 12px; }
-}
-</style>

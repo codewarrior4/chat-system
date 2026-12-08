@@ -22,50 +22,34 @@ async function submit(input) {
 </script>
 
 <template>
-    <aside class="sidebar" aria-label="Conversations">
+    <aside class="flex min-h-0 flex-col gap-3.5 overflow-y-auto border-r border-chat-line bg-white p-5 max-[620px]:border-r-0 max-[620px]:border-b max-[620px]:p-3" aria-label="Conversations">
         <ChatBrand />
-        <div class="sidebar-heading">
-            <h2>Conversations</h2>
-            <button class="icon" @click="$emit('refresh')" aria-label="Refresh conversations">↻</button>
+        <div class="flex items-center justify-between gap-2.5">
+            <h2 class="font-bold">Conversations</h2>
+            <button class="button-text" @click="$emit('refresh')" aria-label="Refresh conversations">↻</button>
         </div>
-        <button class="primary" @click="showCreation = !showCreation">
+        <button class="button-primary" @click="showCreation = !showCreation">
             {{ showCreation ? 'Cancel new chat' : '+ New chat' }}
         </button>
         <NewConversationForm v-if="showCreation" :creating="creating" @submit="submit" />
 
-        <nav class="chat-list" aria-label="Your chats">
+        <nav class="grid gap-1" aria-label="Your chats">
             <button
                 v-for="conversation in conversations"
                 :key="conversation.id"
-                :class="{ active: selectedId === conversation.id }"
+                class="flex cursor-pointer items-center gap-2 rounded-lg p-2 text-left wrap-anywhere hover:bg-chat-hover"
+                :class="{ 'bg-chat-hover': selectedId === conversation.id }"
                 @click="$emit('select', conversation)"
             >
-                <span class="avatar" aria-hidden="true">{{ conversationTitle(conversation)[0].toUpperCase() }}</span>
+                <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-indigo-100 font-bold text-chat-accent" aria-hidden="true">{{ conversationTitle(conversation)[0].toUpperCase() }}</span>
                 {{ conversationTitle(conversation) }}
             </button>
-            <button v-if="hasMore" class="text-button" @click="$emit('load-more')">Load more chats</button>
+            <button v-if="hasMore" class="button-text" @click="$emit('load-more')">Load more chats</button>
         </nav>
 
-        <div class="account">
-            <div><strong>{{ user.name }}</strong><small>Account ID {{ user.id }}</small></div>
-            <button class="text-button" @click="$emit('sign-out')">Sign out</button>
+        <div class="mt-auto flex items-center justify-between gap-2.5 border-t border-chat-line pt-3.5">
+            <div><strong class="wrap-anywhere">{{ user.name }}</strong><small class="mt-1 block text-xs text-chat-muted">Account ID {{ user.id }}</small></div>
+            <button class="button-text" @click="$emit('sign-out')">Sign out</button>
         </div>
     </aside>
 </template>
-
-<style scoped>
-.sidebar { display: flex; flex-direction: column; min-height: 0; gap: 14px; padding: 20px; border-right: 1px solid var(--line); background: white; overflow-y: auto; }
-.sidebar-heading, .account { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.sidebar-heading h2 { font-size: 1rem; }
-.chat-list { display: grid; gap: 5px; }
-.chat-list button { display: flex; align-items: center; gap: 9px; border: 0; border-radius: 8px; padding: 8px; color: inherit; text-align: left; background: transparent; overflow-wrap: anywhere; }
-.chat-list button:hover, .chat-list button.active { background: #eef0fc; }
-.avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; flex: 0 0 32px; background: #e6eafa; color: var(--accent); font-weight: 700; }
-.account { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); }
-.account strong { overflow-wrap: anywhere; }
-.account small { display: block; margin-top: 3px; color: var(--muted); }
-
-@media (max-width: 620px) {
-    .sidebar { padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
-}
-</style>

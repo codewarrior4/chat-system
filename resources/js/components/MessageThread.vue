@@ -26,12 +26,19 @@ const status = computed(() => {
 </script>
 
 <template>
-    <section class="conversation">
-        <header class="conversation-header">
-            <h1>{{ conversation ? conversationTitle(conversation) : 'Messages' }}</h1>
-            <span class="status" :class="{ live }" role="status">{{ status }}</span>
+    <section class="flex min-h-0 flex-col overflow-hidden">
+        <header class="flex min-h-[69px] items-center justify-between gap-2.5 border-b border-chat-line bg-white px-6 py-3.5 max-[620px]:px-3">
+            <h1 class="text-xl font-bold wrap-anywhere">{{ conversation ? conversationTitle(conversation) : 'Messages' }}</h1>
+            <span class="flex shrink-0 items-center gap-1.5 text-xs text-chat-muted" role="status">
+                <span
+                    aria-hidden="true"
+                    class="size-2 rounded-full"
+                    :class="live ? 'bg-emerald-700' : 'bg-slate-500'"
+                ></span>
+                {{ status }}
+            </span>
         </header>
-        <p v-if="error" class="error notice" role="alert">{{ error }}</p>
+        <p v-if="error" class="bg-rose-50 px-6 py-3 text-sm text-chat-error" role="alert">{{ error }}</p>
 
         <template v-if="conversation">
             <MessageHistory
@@ -45,20 +52,6 @@ const status = computed(() => {
             />
             <MessageComposer :send="send" :sending="sending" />
         </template>
-        <p v-else class="empty">Open a conversation or start a new chat.</p>
+        <p v-else class="p-6 text-center text-chat-muted">Open a conversation or start a new chat.</p>
     </section>
 </template>
-
-<style scoped>
-.notice { padding: 12px 24px; background: #fff0f2; }
-.conversation { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-.conversation-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 69px; padding: 14px 24px; background: white; border-bottom: 1px solid var(--line); }
-.conversation-header h1 { font-size: 1.25rem; overflow-wrap: anywhere; }
-.status { flex-shrink: 0; color: var(--muted); font-size: .82rem; }
-.status::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #7b8798; }
-.status.live::before { background: #16784d; }
-
-@media (max-width: 620px) {
-    .conversation-header { padding-left: 12px; padding-right: 12px; }
-}
-</style>

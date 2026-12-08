@@ -18,26 +18,22 @@ function submit() {
 </script>
 
 <template>
-    <form class="stack creation" @submit.prevent="submit">
-        <label>
+    <form class="grid gap-3 rounded-xl border border-chat-line p-3" @submit.prevent="submit">
+        <label class="field-label">
             Type
-            <select v-model="type">
+            <select class="field-control" v-model="type">
                 <option value="direct">Direct message</option>
                 <option value="group">Group</option>
             </select>
         </label>
-        <label v-if="type === 'group'">
+        <label class="field-label" v-if="type === 'group'">
             Group name
-            <input v-model="title" required maxlength="100">
+            <input class="field-control" v-model="title" required maxlength="100">
         </label>
-        <label>
+        <label class="field-label">
             {{ type === 'direct' ? 'Recipient account ID' : 'Member account IDs' }}
-            <input v-model.trim="ids" required :placeholder="type === 'direct' ? '2' : '2, 3'">
+            <input class="field-control" v-model.trim="ids" required :placeholder="type === 'direct' ? '2' : '2, 3'">
         </label>
-        <button class="primary" :disabled="creating">Start chat</button>
+        <button class="button-primary" :disabled="creating">Start chat</button>
     </form>
 </template>
-
-<style scoped>
-.creation { padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
-</style>

@@ -1,9 +1,48 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
+@source '../js';
+@source '../views/chat.blade.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-chat-ink: #19212f;
+    --color-chat-canvas: #f5f6f9;
+    --color-chat-line: #e3e7ee;
+    --color-chat-muted: #526176;
+    --color-chat-accent: #3649a8;
+    --color-chat-hover: #eef0fc;
+    --color-chat-error: #992a37;
+}
+
+@layer base {
+    body {
+        @apply bg-chat-canvas font-sans text-chat-ink;
+        font-synthesis: none;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-3 outline-chat-accent;
+    }
+}
+
+@layer components {
+    .field-label {
+        @apply grid gap-1.5 text-sm font-semibold text-chat-muted;
+    }
+
+    .field-control {
+        @apply min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-chat-ink;
+    }
+
+    .button-primary,
+    .button-text {
+        @apply cursor-pointer rounded-lg px-3 py-2 font-semibold disabled:cursor-default disabled:opacity-55;
+    }
+
+    .button-primary {
+        @apply bg-chat-accent text-white;
+    }
+
+    .button-text {
+        @apply text-chat-accent hover:bg-chat-hover;
+    }
 }
