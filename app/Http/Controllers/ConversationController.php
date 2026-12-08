@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\ConversationCreated;
 use App\Http\Requests\StoreConversationRequest;
 use App\Models\Conversation;
 use Illuminate\Http\JsonResponse;
@@ -37,6 +38,10 @@ class ConversationController extends Controller
 
             return $conversation->refresh();
         }, attempts: 3);
+
+        if ($conversation->wasRecentlyCreated) {
+            event(new ConversationCreated($conversation->id, $members));
+        }
 
         return response()->json($conversation, $conversation->wasRecentlyCreated ? 201 : 200);
     }

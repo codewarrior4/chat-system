@@ -93,3 +93,14 @@ second account. Each session displays its own account ID. In the first session,
 choose **New chat** and enter the second account's ID. In the other session,
 refresh the conversation list and open the new chat. When both headers show
 **Live**, send a message from either tab.
+
+## Checkpoint 5 — Conversation discovery
+
+An authenticated account can subscribe to its own `private-users.<account-id>`
+channel through `POST /api/broadcasting/auth`. Creating a conversation queues a
+`conversation.created` event with `{"conversation_id":123}` for every member's
+account channel after the database commit. Reopening an existing direct chat
+returns its existing ID and emits no creation event.
+
+The Vue conversation list still uses its refresh button until it subscribes
+to the account channel in the next checkpoint.
