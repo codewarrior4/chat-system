@@ -77,3 +77,19 @@ php artisan queue:work --tries=3
 
 The conversation policy checks membership for both message endpoints and
 the private channel subscription.
+
+## Checkpoint 4 — Vue chat screen
+
+Install and build the web assets with Node.js 24 and npm:
+
+```sh
+npm ci
+npm run build
+```
+
+Start Laravel, Reverb, and the queue worker as described above, then open
+`http://127.0.0.1:8000`. Open a second tab or browser profile and register a
+second account. Each session displays its own account ID. In the first session,
+choose **New chat** and enter the second account's ID. In the other session,
+refresh the conversation list and open the new chat. When both headers show
+**Live**, send a message from either tab.
