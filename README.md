@@ -91,7 +91,7 @@ Start Laravel, Reverb, and the queue worker as described above, then open
 `http://127.0.0.1:8000`. Open a second tab or browser profile and register a
 second account. Each session displays its own account ID. In the first session,
 choose **New chat** and enter the second account's ID. In the other session,
-refresh the conversation list and open the new chat. When both headers show
+open the chat when it appears in the conversation list. When both headers show
 **Live**, send a message from either tab.
 
 ## Checkpoint 5 — Conversation discovery
@@ -102,5 +102,6 @@ channel through `POST /api/broadcasting/auth`. Creating a conversation queues a
 account channel after the database commit. Reopening an existing direct chat
 returns its existing ID and emits no creation event.
 
-The Vue conversation list still uses its refresh button until it subscribes
-to the account channel in the next checkpoint.
+Vue listens on the account channel while signed in. It reloads the sidebar
+when a chat is created and whenever the account channel resubscribes after
+a disconnect. The open conversation stays selected.

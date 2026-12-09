@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue';
 import ConversationSidebar from '../components/ConversationSidebar.vue';
 import MessageThread from '../components/MessageThread.vue';
+import { useChatRealtime } from '../composables/useChatRealtime.js';
 import { useConversations } from '../composables/useConversations.js';
 import { useMessageThread } from '../composables/useMessageThread.js';
 
@@ -15,9 +16,16 @@ defineEmits(['sign-out']);
 
 const error = ref('');
 const { conversations, nextPage, creating, list, create } = useConversations(props.api, error);
+const realtime = useChatRealtime(props.reverb, props.api.authorizeChannel, props.user.id, {
+    onConversationsChanged: () => list(),
+    onError: () => {
+        error.value = 'The conversation list could not subscribe to live updates.';
+    },
+});
+const { connection } = realtime;
 const {
-    selected, messages, older, loadingOlder, sending, connection, live, open, catchUp, loadOlder, send,
-} = useMessageThread(props.api, props.reverb, error);
+    selected, messages, older, loadingOlder, sending, live, open, catchUp, loadOlder, send,
+} = useMessageThread(props.api, realtime, error);
 
 async function createAndOpen(input) {
     const conversation = await create(input);

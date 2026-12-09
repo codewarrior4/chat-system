@@ -36,15 +36,21 @@ export function connectReverb(config, authorizeChannel, onConnectionChange) {
     connection.bind('state_change', handleState);
     handleState({ current: connection.state });
 
-    return {
-        subscribe(conversationId, { onMessage, onSubscribed, onError }) {
-            const name = 'conversations.' + conversationId;
-            echo.private(name)
-                .listen('.message.sent', onMessage)
-                .subscribed(onSubscribed)
-                .error(onError);
+    function subscribe(name, event, handler, { onSubscribed, onError }) {
+        echo.private(name)
+            .listen(event, handler)
+            .subscribed(onSubscribed)
+            .error(onError);
 
-            return () => echo.leave(name);
+        return () => echo.leave(name);
+    }
+
+    return {
+        subscribeConversation(id, handlers) {
+            return subscribe('conversations.' + id, '.message.sent', handlers.onMessage, handlers);
+        },
+        subscribeAccount(id, handlers) {
+            return subscribe('users.' + id, '.conversation.created', handlers.onConversationCreated, handlers);
         },
         disconnect() {
             connection.unbind('state_change', handleState);

@@ -1,31 +1,24 @@
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { connectReverb } from '../services/reverb.js';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
-export function useMessageThread(api, reverbConfig, error) {
+export function useMessageThread(api, { client, connection }, error) {
     const selected = ref(null);
     const messages = ref([]);
     const older = ref(null);
     const loadingOlder = ref(false);
     const sending = ref(false);
-    const connection = ref('Connecting');
     const subscribed = ref(false);
     const live = computed(() => connection.value === 'Connected' && subscribed.value);
-    let reverb;
     let unsubscribe;
     let selection = 0;
     let historyWatermark = null;
 
-    onMounted(() => {
-        reverb = connectReverb(reverbConfig, api.authorizeChannel, state => {
-            connection.value = state;
-            if (state !== 'Connected') subscribed.value = false;
-        });
-    });
+    watch(connection, state => {
+        if (state !== 'Connected') subscribed.value = false;
+    }, { flush: 'sync' });
 
     onBeforeUnmount(() => {
         ++selection;
         unsubscribe?.();
-        reverb?.disconnect();
     });
 
     function merge(incoming) {
@@ -76,7 +69,7 @@ export function useMessageThread(api, reverbConfig, error) {
         historyWatermark = null;
 
         catchUp();
-        unsubscribe = reverb?.subscribe(chat.id, {
+        unsubscribe = client.value?.subscribeConversation(chat.id, {
             onMessage(message) {
                 if (version === selection) merge([message]);
             },
@@ -129,5 +122,5 @@ export function useMessageThread(api, reverbConfig, error) {
         }
     }
 
-    return { selected, messages, older, loadingOlder, sending, connection, live, open, catchUp, loadOlder, send };
+    return { selected, messages, older, loadingOlder, sending, live, open, catchUp, loadOlder, send };
 }
